@@ -1,0 +1,31 @@
+
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: ci-pipeline
+spec:
+  params:
+    - name: namespace
+      type: string
+      default: your-namespace
+    - name: appName
+      type: string
+      default: your-app
+  workspaces:
+    - name: source
+  tasks:
+    # ... your lint/test/build tasks here ...
+  finally:
+    - name: cleanup
+      taskRef:
+        name: cleanup-task
+      params:
+        - name: namespace
+          value: $(params.namespace)
+        - name: appName
+          value: $(params.appName)
+        - name: keepResources
+          value: "false"    # Set to "true" to skip deletion (e.g., for debugging)
+      workspaces:
+        - name: source
+          workspace: source
